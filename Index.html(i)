@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Village App</title>
+<style>
+body{font-family:Arial;background:#eef2f7;padding:15px}
+.container{max-width:500px;margin:auto;background:white;padding:20px;border-radius:15px}
+h2{text-align:center;color:#1769aa}
+input,button{width:100%;padding:13px;margin:7px 0;box-sizing:border-box;font-size:16px;border-radius:7px}
+input{border:1px solid #aaa}
+button{background:#1769aa;color:white;border:0}
+.item{background:#e8f2ff;padding:12px;margin:8px 0;border-radius:7px}
+.delete{background:#c62828}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>My Village App</h2>
+<h3>අලුත් දත්ත ඇතුළත් කරන්න</h3>
+<input id="village" placeholder="Village Name">
+<input id="city" placeholder="City Name">
+<button onclick="addData()">Save Data</button>
+
+<h3>දත්ත සොයන්න</h3>
+<input id="search" placeholder="Village / City Search" oninput="showData()">
+<div id="results"></div>
+</div>
+
+<script>
+let data=JSON.parse(localStorage.getItem("villages")||"[]");
+
+function addData(){
+let village=document.getElementById("village").value.trim();
+let city=document.getElementById("city").value.trim();
+if(!village||!city){alert("Village සහ City ඇතුළත් කරන්න");return;}
+data.push({village,city});
+localStorage.setItem("villages",JSON.stringify(data));
+document.getElementById("village").value="";
+document.getElementById("city").value="";
+showData();
+}
+
+function showData(){
+let q=document.getElementById("search").value.toLowerCase();
+let results=document.getElementById("results");
+results.innerHTML="";
+data.forEach((d,i)=>{
+if((d.village+" "+d.city).toLowerCase().includes(q)){
+results.innerHTML+=`<div class="item"><b>Village:</b> ${escapeHTML(d.village)}<br><b>City:</b> ${escapeHTML(d.city)}<button class="delete" onclick="deleteData(${i})">Delete</button></div>`;
+}
+});
+}
+
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function deleteData(i){
+if(confirm("Delete කරන්නද?")){
+data.splice(i,1);
+localStorage.setItem("villages",JSON.stringify(data));
+showData();
+}
+}
+showData();
+</script>
+</body>
+</html>
